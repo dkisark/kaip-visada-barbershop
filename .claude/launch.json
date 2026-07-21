@@ -2,10 +2,10 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "static-site",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["--yes", "serve", "-l", "5500", "."],
-      "port": 5500
+      "name": "svetainiu-kalvis",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "npx --yes http-server svetainiu-kalvis -p 8123"],
+      "port": 8123
     }
   ]
 }
