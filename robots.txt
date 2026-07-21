@@ -1,0 +1,8 @@
+# Kaip Visada Barbershop
+# Update the domain below once this site is deployed to its real address —
+# it currently uses kaipvisada-barbershop.lt as a placeholder (see index.html).
+
+User-agent: *
+Allow: /
+
+Sitemap: https://kaipvisada-barbershop.lt/sitemap.xml

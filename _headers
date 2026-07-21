@@ -1,0 +1,15 @@
+# Security headers. Works automatically if you deploy to Netlify.
+#
+# On a different host (Vercel, GitHub Pages, your own server, etc.) these
+# don't apply automatically — you'll need to set the equivalent in that
+# host's own config. A couple of these (frame-ancestors, HSTS) can only be
+# delivered as real HTTP headers, not the <meta> CSP tag already in
+# index.html/admin.html, which is why they live here instead.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), camera=(), microphone=()
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  Content-Security-Policy: frame-ancestors 'none'
