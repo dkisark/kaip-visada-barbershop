@@ -1,55 +1,57 @@
 // Kaip Visada Barbershop — booking request form.
 //
-// A customer picks a preferred day and hour, fills in their details, and
-// it's emailed straight to the shop via EmailJS — the owner still confirms
-// every request personally by phone or text, the same way a small shop
-// already handles a call asking for an appointment. See BOOKING-SETUP.md
-// for the (one-account) EmailJS setup.
+// A customer picks a preferred day and hour and fills in their details.
+// Submitting calls a small Firebase Cloud Function backend (functions/,
+// see BOOKING-SETUP.md Part 4) that validates the request, enforces a real
+// per-visitor rate limit, records the hour as taken, and emails the shop via
+// EmailJS — the owner still confirms every request personally by phone or
+// text, the same way a small shop already handles a call asking for an
+// appointment. Nothing here talks to EmailJS directly anymore: the private
+// key that authorizes sending lives only in the backend, never in this
+// file or anywhere else the browser can see it.
 //
-// Which hours are shown as available comes from a small shared Firestore
-// collection ("slots") — see firebase-config.js and BOOKING-SETUP.md Part 3.
-// That collection stores nothing but { date, hour, status, code }: never a
-// name or phone number, those still only ever travel through EmailJS. This
-// is what lets a booked hour disappear for every other visitor, and a
-// cancelled one reappear immediately.
+// Which hours are shown as available is still read straight from a small
+// shared Firestore collection ("slots") — see firebase-config.js and
+// BOOKING-SETUP.md Part 3. That collection stores nothing but
+// { date, hour, status, code }: never a name or phone number. Reads stay
+// public (the picker needs them), but only the backend can write to it now
+// — see firestore.rules.
 //
 // The "already have a time, want to move it?" panel further down still
 // sends a plain request by email (the owner confirms the new time by
-// phone), but its picker now also checks the same shared availability so it
+// phone), but its picker also checks the same shared availability so it
 // doesn't suggest an hour someone else already has. It's soft-limited to
 // once a day per browser via localStorage (a friendly reminder, not a real
-// lock — a determined visitor could clear their browser data and send
-// another; an acceptable trade-off for what this is).
+// lock — the backend's rate limit is the real one).
 
-import { emailjsConfig } from './email-config.js';
 import { firebaseConfig } from './firebase-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {
-  getFirestore, collection, addDoc, deleteDoc, doc,
-  query, where, getDocs, serverTimestamp
+  getFirestore, collection, query, where, getDocs
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {
+  getFunctions, httpsCallable
+} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
 
-const CONFIGURED = !!(emailjsConfig.publicKey && !emailjsConfig.publicKey.startsWith('PASTE_'));
 const DB_CONFIGURED = !!(firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('PASTE_'));
+const CONFIGURED = DB_CONFIGURED; // one backend now covers both availability and sending
 
 let db = null;
+let createBookingFn = null;
+let cancelBookingFn = null;
+let requestChangeFn = null;
 if (DB_CONFIGURED) {
   try {
-    db = getFirestore(initializeApp(firebaseConfig));
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    const functions = getFunctions(app);
+    createBookingFn = httpsCallable(functions, 'createBooking');
+    cancelBookingFn = httpsCallable(functions, 'cancelBooking');
+    requestChangeFn = httpsCallable(functions, 'requestChange');
   } catch (err) {
     console.error('Firebase klaida:', err);
     db = null;
   }
-}
-
-// Random, human-typeable cancellation code — not a security secret (this
-// collection holds no personal data), just an order-number-style handle a
-// customer can read back over the phone or retype on the site.
-function makeCancelCode() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I ambiguity
-  let out = '';
-  for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
-  return out;
 }
 
 // Every hour currently held (status 'active') for a given date, across all
@@ -68,24 +70,21 @@ async function getTakenHours(dateStr) {
   }
 }
 
-async function claimSlot(dateStr, hhmm) {
-  const code = makeCancelCode();
-  if (!db) return code; // no live tracking configured — still let the request through
-  await addDoc(collection(db, 'slots'), {
-    date: dateStr, hour: hhmm, status: 'active', code, createdAt: serverTimestamp()
-  });
-  return code;
+// Both functions throw on failure (rate-limited, slot already taken,
+// validation failed, etc.) — callers show `err.message`, which is the
+// Lithuanian text the backend already wrote for the visitor.
+async function claimSlot({ date, hour, name, phone, service, note, honeypot }) {
+  const res = await createBookingFn({ date, hour, name, phone, service, note, honeypot });
+  return res.data.code;
 }
 
 async function releaseSlotByCode(code) {
-  if (!db) return null;
-  const q = query(collection(db, 'slots'), where('code', '==', code.trim().toUpperCase()), where('status', '==', 'active'));
-  const snap = await getDocs(q);
-  if (snap.empty) return null;
-  const found = snap.docs[0];
-  const data = found.data();
-  await deleteDoc(doc(db, 'slots', found.id));
-  return data;
+  const res = await cancelBookingFn({ code });
+  return res.data;
+}
+
+async function sendChangeRequest({ date, hour, name, phone, previous, note, honeypot }) {
+  await requestChangeFn({ date, hour, name, phone, previous, note, honeypot });
 }
 
 // Business hours mirror the hours shown elsewhere on the site.
@@ -354,34 +353,17 @@ function validateContactFields({ name, phone, note, statusEl, statusClass }) {
 
     let cancelCode = null;
     try {
-      cancelCode = await claimSlot(date, time);
+      cancelCode = await claimSlot({
+        date, hour: time, name, phone, service, note,
+        honeypot: form.website ? form.website.value : ''
+      });
     } catch (err) {
-      console.error('Firestore klaida (rezervavimas):', err);
+      console.error('Rezervavimo klaida:', err);
       submitBtn.disabled = false;
       submitBtn.textContent = 'Siųsti užklausą';
-      statusEl.textContent = 'Šis laikas ką tik buvo užimtas arba nepavyko jo pažymėti. Pasirink kitą laiką.';
+      statusEl.textContent = err.message || 'Nepavyko išsiųsti užklausos. Pabandyk dar kartą arba paskambink +370 666 51073.';
       statusEl.className = 'booking-status is-error';
       picker.reset();
-      return;
-    }
-
-    try {
-      await window.emailjs.send(emailjsConfig.serviceId, emailjsConfig.templateId, {
-        action: 'Nauja užklausa',
-        client_name: name,
-        client_phone: phone,
-        service,
-        date: formatDateLT(date),
-        time,
-        note: note || '—',
-        extra_info: cancelCode ? `Atšaukimo kodas: ${cancelCode}` : ''
-      }, emailjsConfig.publicKey);
-    } catch (err) {
-      console.error('EmailJS klaida:', err);
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Siųsti užklausą';
-      statusEl.textContent = 'Nepavyko išsiųsti užklausos. Pabandyk dar kartą arba paskambink +370 666 51073.';
-      statusEl.className = 'booking-status is-error';
       return;
     }
 
@@ -434,43 +416,19 @@ function validateContactFields({ name, phone, note, statusEl, statusClass }) {
     try {
       freed = await releaseSlotByCode(code);
     } catch (err) {
-      console.error('Firestore klaida (atšaukimas):', err);
+      console.error('Atšaukimo klaida:', err);
       submitBtn.disabled = false;
       submitBtn.textContent = 'Atšaukti laiką';
-      statusEl.textContent = 'Nepavyko atšaukti. Pabandyk dar kartą arba paskambink +370 666 51073.';
+      statusEl.textContent = err.message || 'Nepavyko atšaukti. Pabandyk dar kartą arba paskambink +370 666 51073.';
       statusEl.className = 'booking-status is-error';
       return;
     }
 
     submitBtn.disabled = false;
     submitBtn.textContent = 'Atšaukti laiką';
-
-    if (!freed) {
-      statusEl.textContent = 'Tokio kodo nepavyko rasti — patikrink, ar teisingai įvedei, arba paskambink +370 666 51073.';
-      statusEl.className = 'booking-status is-error';
-      return;
-    }
-
     form.reset();
     statusEl.textContent = `Laikas ${formatDateLT(freed.date)}, ${freed.hour} val. atšauktas — jis dabar vėl laisvas.`;
     statusEl.className = 'booking-status is-success';
-
-    if (CONFIGURED) {
-      try {
-        await window.emailjs.send(emailjsConfig.serviceId, emailjsConfig.templateId, {
-          action: 'Rezervacija atšaukta internetu',
-          client_name: '—',
-          client_phone: '—',
-          service: '—',
-          date: formatDateLT(freed.date),
-          time: freed.hour,
-          note: '—',
-          extra_info: `Atšaukimo kodas: ${code.trim().toUpperCase()}`
-        }, emailjsConfig.publicKey);
-      } catch (err) {
-        console.error('EmailJS klaida (atšaukimo pranešimas):', err);
-      }
-    }
   });
 })();
 
@@ -555,21 +513,15 @@ function validateContactFields({ name, phone, note, statusEl, statusClass }) {
     statusEl.className = 'booking-status';
 
     try {
-      await window.emailjs.send(emailjsConfig.serviceId, emailjsConfig.templateId, {
-        action: 'Prašymas pakeisti laiką',
-        client_name: name,
-        client_phone: phone,
-        service: '—',
-        date: formatDateLT(date),
-        time,
-        note: note || '—',
-        extra_info: previous ? `Ankstesnis laikas (kliento nurodytas): ${previous}` : 'Ankstesnis laikas nenurodytas.'
-      }, emailjsConfig.publicKey);
+      await sendChangeRequest({
+        date, hour: time, name, phone, previous, note,
+        honeypot: form.website ? form.website.value : ''
+      });
     } catch (err) {
-      console.error('EmailJS klaida:', err);
+      console.error('Prašymo klaida:', err);
       submitBtn.disabled = false;
       submitBtn.textContent = 'Siųsti prašymą pakeisti';
-      statusEl.textContent = 'Nepavyko išsiųsti prašymo. Pabandyk dar kartą arba paskambink +370 666 51073.';
+      statusEl.textContent = err.message || 'Nepavyko išsiųsti prašymo. Pabandyk dar kartą arba paskambink +370 666 51073.';
       statusEl.className = 'booking-status is-error';
       return;
     }

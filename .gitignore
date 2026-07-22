@@ -5,3 +5,9 @@
 website example.webp
 CLAUDEwebdesign copy.md
 logins to API.txt
+
+# Cloud Functions
+functions/node_modules/
+firebase-debug.log
+firebase-debug.*.log
+.firebase/
