@@ -6,8 +6,9 @@ website example.webp
 CLAUDEwebdesign copy.md
 logins to API.txt
 
-# Cloud Functions
-functions/node_modules/
+# Cloud Functions (any depth — covers both this site's functions/ and
+# svetainiu-kalvis/functions/)
+**/node_modules/
 firebase-debug.log
 firebase-debug.*.log
 .firebase/

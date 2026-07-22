@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Svetainių Kalvis — Svetainių kūrimas mažoms ir vidutinėms įmonėms</title>
-<meta name="description" content="Svetainių Kalvis kuria aiškias, greitas ir patikimas svetaines mažoms bei vidutinėms įmonėms Lietuvoje. Be nereikalingų efektų — tik tai, kas svarbu jūsų klientams.">
+<meta name="description" content="Svetainė, patogi jums ir patikima jūsų klientams. Svetainių Kalvis kuria aiškias, greitas svetaines mažoms bei vidutinėms įmonėms Lietuvoje — aiški kaina, jokių paslėptų priedų.">
 <meta name="keywords" content="svetainių kūrimas, internetinių svetainių kūrimas, svetainių dizainas, svetainės mažoms įmonėms">
 <link rel="icon" type="image/png" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=3">
+<link rel="stylesheet" href="css/styles.css?v=19">
 </head>
 <body>
 
@@ -23,6 +23,7 @@
     <nav class="main-nav">
       <a href="#paslaugos">Paslaugos</a>
       <a href="#kaip-veikia">Kaip veikia</a>
+      <a href="#sauga">Sauga</a>
       <a href="#darbai">Pavyzdžiai</a>
       <a href="#kodel-mes">Kodėl mes</a>
     </nav>
@@ -36,49 +37,36 @@
 <main>
 
   <section class="hero">
-    <div class="container hero-split">
-      <div class="hero-copy">
-        <span class="eyebrow">Svetainių kūrimas mažoms ir vidutinėms įmonėms</span>
-        <h1>Svetainė, kuri iškart aiški jūsų klientui</h1>
-        <p class="hero-sub">Kuriame švarias, greitas ir patikimas svetaines — be nereikalingų efektų, kurie klaidina lankytoją. Tik aiški informacija ten, kur ji turi būti.</p>
-        <div class="hero-actions">
-          <a href="#kontaktai" class="btn btn-primary">Gauti nemokamą pasiūlymą</a>
-          <a href="#darbai" class="btn btn-secondary">Žiūrėti pavyzdžius</a>
-        </div>
-      </div>
-      <div class="hero-visual grain">
-        <div class="mock-browser">
-          <div class="mock-bar">
-            <span></span><span></span><span></span>
-          </div>
-          <div class="mock-body">
-            <div class="mock-line mock-line-title"></div>
-            <div class="mock-line"></div>
-            <div class="mock-line mock-line-short"></div>
-            <div class="mock-btn"></div>
-          </div>
-        </div>
+    <video id="hero-video" class="hero-bg-video" src="assets/hero-bg.mp4" autoplay muted playsinline></video>
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <span class="eyebrow">Svetainių kūrimas mažoms ir vidutinėms įmonėms</span>
+      <h1>Svetainė, patogi jums, patikima jūsų klientams</h1>
+      <p class="hero-sub">Per kelias sekundes lankytojas supranta, ką siūlote, ir imasi veikti — paskambina, užsisako ar susisiekia. Jokių nereikalingų efektų. Tik rezultatas.</p>
+      <div class="hero-actions">
+        <a href="#kontaktai" class="btn btn-primary">Gauti nemokamą pasiūlymą</a>
+        <a href="#darbai" class="btn btn-secondary">Žiūrėti pavyzdžius</a>
       </div>
     </div>
   </section>
 
   <section class="trust-bar">
     <div class="container trust-inner">
-      <div class="trust-item">
+      <div class="trust-item reveal">
         <span class="trust-number">1:1</span>
-        <span class="trust-label">Dirbu su vienu klientu vienu metu — pilnas dėmesys jūsų projektui</span>
+        <span class="trust-label">Tik jūsų projektas — dirbu su vienu klientu vienu metu, be išsibarstymo</span>
       </div>
-      <div class="trust-item">
+      <div class="trust-item reveal">
         <span class="trust-number">24 val.</span>
-        <span class="trust-label">Atsakau į žinutes per vieną darbo dieną</span>
+        <span class="trust-label">Atsakau per vieną darbo dieną — be tylos savaitėms</span>
       </div>
-      <div class="trust-item">
+      <div class="trust-item reveal">
         <span class="trust-number">100%</span>
-        <span class="trust-label">Aiški kaina iš anksto, be paslėptų mokesčių</span>
+        <span class="trust-label">Aiški kaina iš anksto — jokių paslėptų sąskaitų vėliau</span>
       </div>
-      <div class="trust-item">
-        <span class="trust-number">30 d.</span>
-        <span class="trust-label">Nemokamos pataisos po svetainės paleidimo</span>
+      <div class="trust-item reveal">
+        <span class="trust-number">14 d.</span>
+        <span class="trust-label">Nemokamos pataisos, kol viskas veikia lygiai taip, kaip norite</span>
       </div>
     </div>
   </section>
@@ -86,29 +74,29 @@
   <section id="paslaugos" class="services">
     <div class="container">
       <span class="kicker">Paslaugos</span>
-      <h2>Ką darome</h2>
-      <p class="section-sub">Trys pagrindinės paslaugos — be papildomų, neaiškių paketų.</p>
+      <h2 class="reveal">Ką gaunate</h2>
+      <p class="section-sub reveal">Trys aiškios paslaugos. Jokių paslėptų paketų ar nesuprantamų kainoraščių.</p>
       <div class="cards">
-        <div class="card grain">
+        <div class="card grain reveal">
           <div class="icon-chip">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18"/><path d="M7 14h5"/></svg>
           </div>
           <h3>Svetainės kūrimas</h3>
-          <p>Nauja svetainė nuo nulio — pritaikyta jūsų verslui, aiški struktūra, greitas veikimas telefone ir kompiuteryje.</p>
+          <p>Svetainė nuo nulio, sukurta jūsų verslui — aiški struktūra, greitas veikimas ir nepriekaištinga išvaizda telefone bei kompiuteryje.</p>
         </div>
-        <div class="card grain">
+        <div class="card grain reveal">
           <div class="icon-chip">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12a8 8 0 0 1 14-5.3L20 8"/><path d="M20 4v4h-4"/><path d="M20 12a8 8 0 0 1-14 5.3L4 16"/><path d="M4 20v-4h4"/></svg>
           </div>
           <h3>Svetainės atnaujinimas</h3>
-          <p>Sena svetainė atrodo pasenusi ar neaiški? Atnaujiname dizainą ir turinį, kad lankytojai suprastų jus iš karto.</p>
+          <p>Sena svetainė atbaido klientus? Atnaujiname dizainą ir turinį taip, kad lankytojas iš karto suprastų, ką siūlote.</p>
         </div>
-        <div class="card grain">
+        <div class="card grain reveal">
           <div class="icon-chip">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg>
           </div>
           <h3>Priežiūra ir palaikymas</h3>
-          <p>Po paleidimo pasirūpiname, kad svetainė veiktų sklandžiai — atnaujinimai, saugumas, pagalba prireikus.</p>
+          <p>Jums nereikia galvoti apie techninius dalykus — pasirūpiname atnaujinimais, sauga ir pagalba, kai jos prireikia.</p>
         </div>
       </div>
     </div>
@@ -117,23 +105,61 @@
   <section id="kaip-veikia" class="process">
     <div class="container">
       <span class="kicker">Procesas</span>
-      <h2>Kaip vyksta darbas</h2>
-      <p class="section-sub section-sub-light">Trys aiškūs žingsniai, be paslėptų staigmenų.</p>
+      <h2 class="reveal">Trys žingsniai iki naujos svetainės</h2>
+      <p class="section-sub section-sub-light reveal">Be paslėptų staigmenų — žinote, kas vyksta kiekviename etape.</p>
       <div class="steps">
-        <div class="step grain">
+        <div class="step grain reveal">
           <div class="num-icon">1</div>
           <h3>Pokalbis</h3>
-          <p>Aptariame jūsų verslą, tikslus ir kam skirta svetainė. Pasiūlome aiškią kainą iš karto.</p>
+          <p>Trumpai aptariame jūsų verslą ir tikslus. Kainą sužinote iš karto, be ilgo laukimo.</p>
         </div>
-        <div class="step grain">
+        <div class="step grain reveal">
           <div class="num-icon">2</div>
           <h3>Kūrimas</h3>
-          <p>Paruošiame dizainą ir turinį, derinamės su jumis kiekviename etape.</p>
+          <p>Kuriame dizainą ir turinį, derindami su jumis kiekviename žingsnyje — jokių netikėtumų pabaigoje.</p>
         </div>
-        <div class="step grain">
+        <div class="step grain reveal">
           <div class="num-icon">3</div>
           <h3>Paleidimas</h3>
-          <p>Svetainė patalpinama internete, jūs gaunate prieigas ir instrukcijas — be paslapčių.</p>
+          <p>Svetainė paleidžiama internete. Gaunate visas prieigas ir aiškias instrukcijas — be paslapčių.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sauga" class="security">
+    <div class="container">
+      <span class="kicker">Sauga</span>
+      <h2 class="reveal">Jūsų svetainė, apsaugota nuo pirmos dienos</h2>
+      <p class="section-sub reveal">Sauga nėra priedas už papildomą kainą — tai standartas kiekvienoje svetainėje, kurią kuriame.</p>
+      <div class="security-grid">
+        <div class="security-item reveal">
+          <div class="icon-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg>
+          </div>
+          <h3>SSL šifravimas</h3>
+          <p>Kiekviena svetainė veikia per HTTPS — ryšys tarp jūsų kliento ir svetainės visada šifruotas.</p>
+        </div>
+        <div class="security-item reveal">
+          <div class="icon-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          </div>
+          <h3>BDAR atitiktis</h3>
+          <p>Formos ir slapukų pranešimai sukurti atsižvelgiant į ES duomenų apsaugos reikalavimus.</p>
+        </div>
+        <div class="security-item reveal">
+          <div class="icon-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4v6h6"/><path d="M20 20v-6h-6"/><path d="M5 15a8 8 0 0 0 14 3l1-2"/><path d="M19 9a8 8 0 0 0-14-3L4 8"/></svg>
+          </div>
+          <h3>Atsarginės kopijos</h3>
+          <p>Reguliarios atsarginės kopijos, kad jūsų svetainės duomenys nebūtų prarasti.</p>
+        </div>
+        <div class="security-item reveal">
+          <div class="icon-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+          <h3>Saugus pagrindas</h3>
+          <p>Svetainės kuriamos ant patikimų, nuolat atnaujinamų technologijų, be pažeidžiamų priedų.</p>
         </div>
       </div>
     </div>
@@ -142,17 +168,26 @@
   <section id="darbai" class="work">
     <div class="container">
       <span class="kicker">Pavyzdžiai</span>
-      <h2>Ko galite tikėtis</h2>
-      <p class="section-sub">Esame nauja komanda, todėl vietoj seno portfolio parodome, kokio stiliaus ir kokybės svetaines kuriame. Kiekviena jūsų svetainė bus pritaikyta individualiai.</p>
+      <h2 class="reveal">Tokios kokybės svetaines kuriame</h2>
+      <p class="section-sub reveal">Kadangi esame nauja komanda, vietoj seno portfolio rodome tai, kas svarbiausia — kokybę ir stilių, kurio galite tikėtis. Kiekviena jūsų svetainė bus pritaikyta individualiai.</p>
       <div class="work-grid">
-        <div class="work-item grain">
-          <p class="work-caption"><strong>Paslaugų verslo svetainė</strong><br>Aiškus paslaugų pristatymas, rezervacijos ar užklausos forma</p>
+        <div class="work-item reveal">
+          <div class="work-thumb-wrap">
+            <div class="work-thumb-img" style="background-position: 0% center;"></div>
+          </div>
+          <p class="work-caption"><strong>Paslaugų verslo svetainė</strong>Aiškus pristatymas ir užklausos forma, kuri paverčia lankytojus klientais</p>
         </div>
-        <div class="work-item grain">
-          <p class="work-caption"><strong>Vietinio verslo svetainė</strong><br>Kontaktai, darbo laikas, vietos žemėlapis vienoje vietoje</p>
+        <div class="work-item reveal">
+          <div class="work-thumb-wrap">
+            <div class="work-thumb-img" style="background-position: 50% center;"></div>
+          </div>
+          <p class="work-caption"><strong>Vietinio verslo svetainė</strong>Kontaktai, darbo laikas ir vietos žemėlapis vienoje vietoje — klientas randa viską per sekundę</p>
         </div>
-        <div class="work-item grain">
-          <p class="work-caption"><strong>Produktų / meniu svetainė</strong><br>Aiškus produktų ar meniu pristatymas su kainomis</p>
+        <div class="work-item reveal">
+          <div class="work-thumb-wrap">
+            <div class="work-thumb-img" style="background-position: 100% center;"></div>
+          </div>
+          <p class="work-caption"><strong>Produktų / meniu svetainė</strong>Aiškus pristatymas su kainomis — be painiavos, be papildomų klausimų</p>
         </div>
       </div>
     </div>
@@ -161,23 +196,23 @@
   <section id="kodel-mes" class="testimonials">
     <div class="container">
       <span class="kicker">Kodėl mes</span>
-      <h2>Kodėl verta rinktis naują komandą</h2>
+      <h2 class="reveal">Kodėl verta rinktis naują komandą</h2>
       <div class="testimonial-grid">
-        <div class="testimonial">
+        <div class="testimonial reveal">
           <h3>Pilnas dėmesys jūsų projektui</h3>
-          <p>Nesu užsiėmęs dešimtimis projektų vienu metu — jūsų svetainė gauna visą mano dėmesį nuo pradžios iki pabaigos.</p>
+          <p>Nesu užsiėmęs dešimtimis projektų vienu metu — jūsų svetainė gauna visą mano dėmesį nuo pirmos iki paskutinės dienos.</p>
         </div>
-        <div class="testimonial">
+        <div class="testimonial reveal">
           <h3>Sąžininga kaina</h3>
-          <p>Kuriant vardą, kaina yra sąžininga ir aiški nuo pat pradžių — jokių paslėptų priedų vėliau.</p>
+          <p>Kuriant vardą, kaina lieka sąžininga ir aiški nuo pat pradžių — jokių paslėptų priedų sąskaitoje.</p>
         </div>
-        <div class="testimonial">
+        <div class="testimonial reveal">
           <h3>Tiesioginis bendravimas</h3>
-          <p>Kalbate tiesiai su tuo, kas kuria jūsų svetainę — jokių tarpininkų ar pamestos informacijos.</p>
+          <p>Kalbate tiesiai su tuo, kas kuria jūsų svetainę — jokių tarpininkų, jokios pamestos informacijos.</p>
         </div>
-        <div class="testimonial">
-          <h3>30 dienų garantija</h3>
-          <p>Po paleidimo turite mėnesį nemokamų pataisymų — įsitikinu, kad viskas veikia taip, kaip jums reikia.</p>
+        <div class="testimonial reveal">
+          <h3>2 savaičių garantija</h3>
+          <p>Po paleidimo turite dvi savaites nemokamų pataisymų — įsitikinu, kad viskas veikia lygiai taip, kaip jums reikia.</p>
         </div>
       </div>
     </div>
@@ -187,14 +222,14 @@
     <div class="container contact-inner">
       <div class="contact-text">
         <span class="kicker">Kontaktai</span>
-        <h2>Aptarkime jūsų svetainę</h2>
-        <p class="section-sub-light">Parašykite trumpai, ko reikia — atsakysime per 1 darbo dieną su aiškiu pasiūlymu ir kaina.</p>
+        <h2 class="reveal">Aptarkime jūsų svetainę</h2>
+        <p class="section-sub-light reveal">Parašykite trumpai, ko reikia — atsakysime per 1 darbo dieną su aiškiu pasiūlymu ir kaina.</p>
         <ul class="contact-details">
           <li>El. paštas: <a href="mailto:info@svetainiukalvis.lt">info@svetainiukalvis.lt</a></li>
           <li>Telefonas: <a href="tel:+37060000000">+370 600 00000</a></li>
         </ul>
       </div>
-      <form class="contact-form grain" id="contact-form">
+      <form class="contact-form grain reveal" id="contact-form">
         <label for="name">Vardas</label>
         <input type="text" id="name" name="name" required>
 
@@ -204,7 +239,12 @@
         <label for="message">Žinutė</label>
         <textarea id="message" name="message" rows="4" required></textarea>
 
-        <button type="submit" class="btn btn-primary">Siųsti užklausą</button>
+        <div aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;">
+          <label for="website">Website</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="contact-submit">Siųsti užklausą</button>
         <p class="form-note" id="form-note"></p>
       </form>
     </div>
@@ -221,14 +261,17 @@
     <nav class="footer-nav">
       <a href="#paslaugos">Paslaugos</a>
       <a href="#kaip-veikia">Kaip veikia</a>
+      <a href="#sauga">Sauga</a>
       <a href="#darbai">Pavyzdžiai</a>
       <a href="#kodel-mes">Kodėl mes</a>
       <a href="#kontaktai">Kontaktai</a>
+      <a href="privatumo-politika.html">Privatumo politika</a>
     </nav>
     <p class="footer-copy">&copy; 2026 Svetainių Kalvis. Visos teisės saugomos.</p>
   </div>
 </footer>
 
-<script src="js/script.js"></script>
+<script src="js/script.js?v=4"></script>
+<script type="module" src="js/contact.js"></script>
 </body>
 </html>

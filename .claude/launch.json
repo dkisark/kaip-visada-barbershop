@@ -12,6 +12,12 @@
       "runtimeExecutable": "npx",
       "runtimeArgs": ["--yes", "serve", "-l", "5500", "."],
       "port": 5500
+    },
+    {
+      "name": "svetainiu-kalvis-preview",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "npx --yes http-server svetainiu-kalvis -p 8124 -c-1"],
+      "port": 8124
     }
   ]
 }

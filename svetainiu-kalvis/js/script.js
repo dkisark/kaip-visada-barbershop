@@ -1,15 +1,4 @@
 document.addEventListener("DOMContentLoaded", function () {
-  var form = document.getElementById("contact-form");
-  var note = document.getElementById("form-note");
-
-  if (form) {
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      note.textContent = "Ačiū! Žinutė gauta — susisieksime per 1 darbo dieną.";
-      form.reset();
-    });
-  }
-
   var navToggle = document.getElementById("nav-toggle");
   var mainNav = document.querySelector(".main-nav");
   if (navToggle && mainNav) {
@@ -17,5 +6,23 @@ document.addEventListener("DOMContentLoaded", function () {
       mainNav.classList.toggle("open");
       navToggle.classList.toggle("open");
     });
+  }
+
+  var revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && revealEls.length) {
+    var observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in-view");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
+    );
+    revealEls.forEach(function (el) { observer.observe(el); });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add("in-view"); });
   }
 });

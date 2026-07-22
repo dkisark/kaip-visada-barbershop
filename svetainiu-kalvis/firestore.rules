@@ -1,0 +1,15 @@
+rules_version = '2';
+
+// Only the contact form's backend touches this database — a small
+// `contactRateLimits` collection used to throttle spam. No form data (name,
+// email, message) is ever stored here or anywhere else; it only ever
+// travels through the Cloud Function straight to EmailJS. Everything is
+// denied to the browser by default; only the Cloud Function, running with
+// the Admin SDK, bypasses these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
