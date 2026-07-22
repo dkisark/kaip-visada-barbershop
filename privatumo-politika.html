@@ -41,7 +41,7 @@
   <div class="container legal-page__inner">
     <p class="eyebrow">Teisinė informacija</p>
     <h1 class="h-display legal-page__title">Privatumo politika.</h1>
-    <p class="legal-page__updated">Paskutinį kartą atnaujinta: 2026-07-19</p>
+    <p class="legal-page__updated">Paskutinį kartą atnaujinta: 2026-07-22</p>
 
     <div class="legal-page__body">
       <p>
@@ -67,6 +67,11 @@
         <li>pastabą, jei ją įrašote (neprivaloma).</li>
       </ul>
       <p>
+        Papildomai, siunčiant bet kurią formą, trumpam apdorojamas jūsų IP
+        adresas — vien tam, kad apsaugotume formą nuo piktnaudžiavimo (žr.
+        „Kaip duomenys pasiekia mus“ žemiau).
+      </p>
+      <p>
         Jokie kiti duomenys (el. paštas, adresas, mokėjimo informacija) per
         Svetainę nerenkami — apmokėjimas už paslaugas vyksta vietoje, ne
         internetu.
@@ -82,14 +87,24 @@
 
       <h2>Kaip duomenys pasiekia mus</h2>
       <p>
-        Vardas, telefono numeris, paslauga ir pastaba el. laišku
-        išsiunčiami tiesiai į Kaip Visada Barbershop el. paštą per
-        trečiosios šalies paslaugą <strong>EmailJS</strong>
-        (EmailJS Inc., JAV), kuri veikia kaip duomenų tvarkytojas ir
-        laiško persiuntimo tarpininkas — ji nesaugo jūsų duomenų ilgiau, nei
-        reikia laiškui pristatyti. Su EmailJS privatumo praktika galima
-        susipažinti
+        Formą pateikus, jūsų duomenys pirmiausia trumpam apdorojami
+        <strong>Firebase Cloud Functions</strong> serveryje (Google Ireland
+        Limited), kuris patikrina duomenis, pažymi pasirinktą valandą kaip
+        užimtą ir perduoda vardą, telefono numerį, paslaugą bei pastabą
+        trečiosios šalies paslaugai <strong>EmailJS</strong>
+        (EmailJS Inc., JAV) — ji persiunčia juos el. laišku į Kaip Visada
+        Barbershop el. paštą ir nesaugo jų ilgiau, nei reikia laiškui
+        pristatyti. Su EmailJS privatumo praktika galima susipažinti
         <a href="https://www.emailjs.com/legal/privacy-policy/" target="_blank" rel="noopener">jų svetainėje</a>.
+      </p>
+      <p>
+        Tas pats serveris trumpam apdoroja jūsų IP adresą — tik tam, kad
+        apsisaugotų nuo piktnaudžiavimo (pvz., nesustodamas siunčiamų
+        užklausų), ribodamas, kiek užklausų per valandą galima siųsti iš to
+        paties adreso. IP adresas laikinai pasirodo ir įprastuose serverio
+        veiklos žurnaluose (Google Cloud Logging), kurie automatiškai
+        išvalomi po kelių savaičių — jis niekur kitur nesaugomas ir
+        nesiejamas su jūsų vardu ar kitais duomenimis.
       </p>
       <p>
         Kad kiti lankytojai matytų, kurios valandos jau užimtos, ir kad

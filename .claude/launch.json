@@ -4,8 +4,14 @@
     {
       "name": "svetainiu-kalvis",
       "runtimeExecutable": "cmd",
-      "runtimeArgs": ["/c", "npx --yes http-server svetainiu-kalvis -p 8123"],
+      "runtimeArgs": ["/c", "npx --yes http-server svetainiu-kalvis -p 8123 -c-1"],
       "port": 8123
+    },
+    {
+      "name": "static-site",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--yes", "serve", "-l", "5500", "."],
+      "port": 5500
     }
   ]
 }

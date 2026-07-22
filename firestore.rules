@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// The `slots` collection backs the booking picker's live availability and
+// holds nothing but { date, hour, status, code } — never a name, phone
+// number, or note. Writes are now handled exclusively by the Cloud
+// Functions in functions/index.js, which run with the Admin SDK and bypass
+// these rules entirely — so "allow create/update/delete: if false" here
+// really does mean "only the server can change this," closing the gap from
+// the earlier client-writes-directly version where anyone who knew a code
+// could delete an arbitrary slot.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /slots/{slotId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /rateLimits/{docId} {
+      allow read, write: if false;
+    }
+  }
+}
