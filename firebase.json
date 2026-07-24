@@ -1,4 +1,21 @@
 {
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "firestore.rules",
+      "**/.*",
+      "**/node_modules/**",
+      "functions/**",
+      "svetainiu-kalvis/**",
+      "_headers",
+      "BOOKING-SETUP.md",
+      "CLAUDEwebdesign copy.md",
+      "security-checklist.md",
+      "logins to API.txt",
+      "website example.webp"
+    ]
+  },
   "functions": [
     {
       "source": "functions",
@@ -7,6 +24,7 @@
     }
   ],
   "firestore": {
-    "rules": "firestore.rules"
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
   }
 }
