@@ -440,6 +440,19 @@ textarea:focus-visible,
   bottom:-14px;
   left:-14px;
 }
+/* The plate "settles into place" a beat after the photo itself has arrived,
+   like it's being hung on afterward — rather than fading in at the same time
+   as everything else in the hero. */
+.js .hero__media .hero__tag{
+  opacity:0;
+  transform:translateY(-10px) rotate(-14deg) scale(.9);
+  transition: opacity .5s var(--ease), transform .5s var(--ease);
+  transition-delay:.55s;
+}
+.js .hero__media.is-visible .hero__tag{
+  opacity:1;
+  transform:rotate(-4deg) scale(1);
+}
 
 @media (min-width:900px){
   .hero__grid{
@@ -553,13 +566,24 @@ textarea:focus-visible,
   object-fit:cover;
   aspect-ratio: 5/4;
 }
+/* Blueprint-style registration marks at opposite corners, not a full offset
+   frame — reads as a deliberate technical-drawing accent (fitting the
+   workshop theme) instead of a misaligned stray box peeking out one side. */
+.about__media::before,
 .about__media::after{
   content:'';
   position:absolute;
-  inset:14px -14px -14px 14px;
+  width:34px; height:34px;
   border:2px solid var(--rust);
-  border-radius:6px;
   z-index:-1;
+}
+.about__media::before{
+  top:-14px; right:-14px;
+  border-left:none; border-bottom:none;
+}
+.about__media::after{
+  bottom:-14px; left:-14px;
+  border-right:none; border-top:none;
 }
 .about__title{
   font-size:clamp(2.1rem, 5vw, 3.1rem);
