@@ -21,26 +21,21 @@ don't wait to be asked, until each is checked off here.
 
 - [x] **Blaze plan billing — confirmed on both projects** (2026-08-06).
   Root site was upgraded this session; Svetainių Kalvis already was.
-- [ ] **Root site's `EMAILJS_SERVICE_ID` secret is still wrong.** Booking
-  emails fail with "service ID not found" even though the value matches the
-  EmailJS dashboard and account. Public Key, Private Key, and reCAPTCHA were
-  all fixed this session (2026-08-06) — this is the one credential left.
-  Re-run `firebase functions:secrets:set EMAILJS_SERVICE_ID --project
-  kaip-visada-barbershop`, redeploy, then check
-  `firebase functions:log --project kaip-visada-barbershop --only
-  createBooking -n 5` to confirm.
-- [ ] **A large batch of working, verified changes is sitting uncommitted**
-  on `add-svetainiu-kalvis-site` — reCAPTCHA on all forms, cookie consent,
-  the Svetainių Kalvis admin content-editor, the cancellation-code modal on
-  the root site, and the caching/CSS fixes in
-  [FIREBASE-DEPLOY-LESSONS.md](FIREBASE-DEPLOY-LESSONS.md). Nothing's been
-  pushed to GitHub yet. Commit and push once the EmailJS fix above is
-  confirmed working — don't let this branch keep growing unpushed.
-- [ ] **Firestore backup schedule — discussed, not yet set up.** Neither
-  project has automated Firestore backups. Firebase supports this natively
-  (`firebase firestore:backups:schedules:create --recurrence DAILY
-  --retention <Nd>`) — needs the user to pick a retention window (e.g. 1
-  day vs. 7 days) before this gets turned on for both projects.
+- [x] **Root site's booking emails confirmed working end-to-end** (2026-08-06).
+  All 5 secrets (EmailJS Service/Template/Public/Private + reCAPTCHA) were
+  wrong or missing one at a time — last one was `EMAILJS_TEMPLATE_ID`
+  pointing at nothing (EmailJS silently substitutes its own internal test
+  template instead of erroring, which is why this was the hardest one to
+  spot). Real booking → real email confirmed received.
+- [x] **This session's work committed and pushed** (2026-08-06, commit
+  `1880b69` on `add-svetainiu-kalvis-site`) — reCAPTCHA, cookie consent,
+  the Svetainių Kalvis admin content-editor, the cancellation-code modal,
+  and the caching/CSS fixes in [FIREBASE-DEPLOY-LESSONS.md](FIREBASE-DEPLOY-LESSONS.md).
+- [ ] **Firestore backup schedule — retention decided (7 days), not yet
+  created.** Run for both projects:
+  `firebase firestore:backups:schedules:create --recurrence DAILY
+  --retention 7d --project kaip-visada-barbershop` and the same with
+  `--project svetainiu-kalvis`.
 - [ ] **Root site — real domain not live yet.** `robots.txt`, `sitemap.xml`,
   the canonical link, and `og:url` all still use the placeholder
   `kaipvisada-barbershop.lt`. Once a real domain is chosen: Firebase Hosting
