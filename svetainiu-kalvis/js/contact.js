@@ -25,13 +25,20 @@ document.addEventListener("DOMContentLoaded", function () {
     const email = form.email.value.trim();
     const message = form.message.value.trim();
     const honeypot = form.website.value.trim();
+    const recaptchaToken = window.grecaptcha ? window.grecaptcha.getResponse() : "";
+
+    if (!recaptchaToken) {
+      note.textContent = "Patvirtink, kad esi žmogus (varnelė virš mygtuko).";
+      note.style.color = "#E27D7D";
+      return;
+    }
 
     submitBtn.disabled = true;
     submitBtn.textContent = "Siunčiama…";
     note.textContent = "";
     note.style.color = "";
 
-    sendContactMessage({ name: name, email: email, message: message, honeypot: honeypot })
+    sendContactMessage({ name: name, email: email, message: message, honeypot: honeypot, recaptchaToken: recaptchaToken })
       .then(function () {
         note.textContent = "Ačiū! Žinutė gauta — susisieksime per 1 darbo dieną.";
         form.reset();
@@ -42,6 +49,7 @@ document.addEventListener("DOMContentLoaded", function () {
         note.style.color = "#E27D7D";
       })
       .finally(function () {
+        window.grecaptcha?.reset();
         submitBtn.disabled = false;
         submitBtn.textContent = "Siųsti užklausą";
       });

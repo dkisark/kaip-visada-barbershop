@@ -1,8 +1,24 @@
 {
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "firestore.rules",
+      "storage.rules",
+      "**/.*",
+      "**/node_modules/**",
+      "functions/**",
+      "SCALING-NOTES.md",
+      "VIBE-CODING-SECURITY-CHECKLIST.md"
+    ]
+  },
   "functions": {
     "source": "functions"
   },
   "firestore": {
     "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
   }
 }

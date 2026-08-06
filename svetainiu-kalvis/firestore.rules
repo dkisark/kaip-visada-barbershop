@@ -1,13 +1,20 @@
 rules_version = '2';
 
-// Only the contact form's backend touches this database — a small
-// `contactRateLimits` collection used to throttle spam. No form data (name,
-// email, message) is ever stored here or anywhere else; it only ever
-// travels through the Cloud Function straight to EmailJS. Everything is
-// denied to the browser by default; only the Cloud Function, running with
-// the Admin SDK, bypasses these rules.
+// contactRateLimits: only the contact form's Cloud Function touches this —
+// throttles spam. No form data (name, email, message) is ever stored here;
+// it only ever travels through the Cloud Function straight to EmailJS.
+//
+// siteContent/main: editable site text (hero copy, section headlines,
+// contact info). Publicly readable so the site can render it; writable only
+// by the site owner's specific account — scoped to a UID, not just "any
+// signed-in user", since Email/Password sign-up is a project-wide provider
+// toggle that isn't otherwise restricted to a single account.
 service cloud.firestore {
   match /databases/{database}/documents {
+    match /siteContent/main {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == '8sUwhYEhvrfbBeUE6cLb1hWjXzD2';
+    }
     match /{document=**} {
       allow read, write: if false;
     }

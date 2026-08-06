@@ -9,5 +9,6 @@ export const firebaseConfig = {
   apiKey: "AIzaSyBobdFJSKtwzQSKk4F72Zi1xHG8AUvwz-E",
   authDomain: "svetainiu-kalvis.firebaseapp.com",
   projectId: "svetainiu-kalvis",
+  storageBucket: "svetainiu-kalvis.firebasestorage.app",
   appId: "1:373290090814:web:d87d0975820153f5b52c6f"
 };

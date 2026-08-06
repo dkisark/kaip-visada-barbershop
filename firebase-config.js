@@ -15,8 +15,8 @@
 // keeping these values secret.
 
 export const firebaseConfig = {
-  apiKey: "PASTE_FIREBASE_API_KEY",
-  authDomain: "PASTE_FIREBASE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_FIREBASE_PROJECT_ID",
-  appId: "PASTE_FIREBASE_APP_ID"
+  apiKey: "AIzaSyANxCXRhFSH9cK3m_5Rso8uJAGuwkyZe38",
+  authDomain: "kaip-visada-barbershop.firebaseapp.com",
+  projectId: "kaip-visada-barbershop",
+  appId: "1:472827791554:web:6adc68c34a7c6d7ad9535b"
 };

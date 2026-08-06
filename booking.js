@@ -73,8 +73,8 @@ async function getTakenHours(dateStr) {
 // Both functions throw on failure (rate-limited, slot already taken,
 // validation failed, etc.) — callers show `err.message`, which is the
 // Lithuanian text the backend already wrote for the visitor.
-async function claimSlot({ date, hour, name, phone, service, note, honeypot }) {
-  const res = await createBookingFn({ date, hour, name, phone, service, note, honeypot });
+async function claimSlot({ date, hour, name, phone, service, note, honeypot, recaptchaToken }) {
+  const res = await createBookingFn({ date, hour, name, phone, service, note, honeypot, recaptchaToken });
   return res.data.code;
 }
 
@@ -83,8 +83,8 @@ async function releaseSlotByCode(code) {
   return res.data;
 }
 
-async function sendChangeRequest({ date, hour, name, phone, previous, note, honeypot }) {
-  await requestChangeFn({ date, hour, name, phone, previous, note, honeypot });
+async function sendChangeRequest({ date, hour, name, phone, previous, note, honeypot, recaptchaToken }) {
+  await requestChangeFn({ date, hour, name, phone, previous, note, honeypot, recaptchaToken });
 }
 
 // Business hours mirror the hours shown elsewhere on the site.
@@ -107,6 +107,7 @@ const CHANGE_REQUEST_STORAGE_KEY = 'kv_change_request_last';
 
 const WEEKDAY_LT = ['Sek', 'Pir', 'Ant', 'Tre', 'Ket', 'Pen', 'Šeš'];
 const MONTH_LT = ['sau', 'vas', 'kov', 'bal', 'geg', 'bir', 'lie', 'rgp', 'rgs', 'spa', 'lap', 'grd'];
+const LOADING_DOTS = '<span class="loading-dots"><span></span><span></span><span></span></span>';
 
 const pad = (n) => n.toString().padStart(2, '0');
 const toDateStr = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -117,6 +118,49 @@ const formatDateLT = (dateStr) => {
   const dt = new Date(y, m - 1, d);
   return `${d} ${MONTH_LT[m - 1]} (${WEEKDAY_LT[dt.getDay()]})`;
 };
+
+// The cancellation code only ever appears here, once — it isn't emailed to
+// the visitor (we never collect their email, only phone), so a modal that
+// demands attention beats plain text buried in a status line the visitor
+// might not even scroll to.
+const codeModal = {
+  overlay: document.getElementById('cancelCodeModal'),
+  intro: document.getElementById('cancelCodeModalIntro'),
+  value: document.getElementById('cancelCodeModalValue'),
+  copyBtn: document.getElementById('cancelCodeModalCopy'),
+  closeBtn: document.getElementById('cancelCodeModalClose')
+};
+
+function openCancelCodeModal(date, time, code) {
+  if (!codeModal.overlay) return;
+  codeModal.intro.textContent = `Susisieksime patvirtinti: ${formatDateLT(date)}, ${time} val.`;
+  codeModal.value.textContent = code;
+  codeModal.copyBtn.textContent = 'Kopijuoti';
+  codeModal.overlay.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCancelCodeModal() {
+  if (!codeModal.overlay) return;
+  codeModal.overlay.hidden = true;
+  document.body.style.overflow = '';
+}
+
+if (codeModal.overlay) {
+  codeModal.closeBtn.addEventListener('click', closeCancelCodeModal);
+  codeModal.overlay.addEventListener('click', (e) => {
+    if (e.target === codeModal.overlay) closeCancelCodeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !codeModal.overlay.hidden) closeCancelCodeModal();
+  });
+  codeModal.copyBtn.addEventListener('click', () => {
+    navigator.clipboard.writeText(codeModal.value.textContent).then(() => {
+      codeModal.copyBtn.textContent = 'Nukopijuota ✓';
+      setTimeout(() => { codeModal.copyBtn.textContent = 'Kopijuoti'; }, 2500);
+    });
+  });
+}
 
 // Builds one date-chip + hour-chip picker inside the given elements and
 // keeps it rolling forward on its own. Both the main booking form and the
@@ -179,7 +223,7 @@ function createPicker({ dateScroller, slotGrid, summaryEl, submitBtn, pickLabel,
       return;
     }
 
-    slotGrid.innerHTML = '<p class="slot-grid__loading">Tikrinami laisvi laikai…</p>';
+    slotGrid.innerHTML = `<p class="slot-grid__loading">Tikrinami laisvi laikai${LOADING_DOTS}</p>`;
     const requestedDate = dateStr;
     const taken = await getTakenHours(dateStr);
     // A newer selectDate() may have run while we were awaiting — don't let
@@ -200,15 +244,26 @@ function createPicker({ dateScroller, slotGrid, summaryEl, submitBtn, pickLabel,
     for (let t = openMin; t + SLOT_MINUTES <= closeMin; t += SLOT_MINUTES) {
       const hhmm = toHHMM(t);
       if (isToday && t < earliestMin) continue;
-      if (taken.has(hhmm)) continue;
 
-      anyOpen = true;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'slot-chip';
       btn.textContent = hhmm;
-      btn.setAttribute('aria-pressed', String(hhmm === selectedTime));
-      btn.addEventListener('click', () => selectTime(hhmm, btn));
+
+      // Taken hours stay visible but greyed out and inert, rather than
+      // disappearing — a blank gap in the grid reads as "still open, just
+      // not shown yet" to a visitor, while a faded, unclickable chip reads
+      // unambiguously as "already booked."
+      if (taken.has(hhmm)) {
+        btn.classList.add('slot-chip--taken');
+        btn.disabled = true;
+        btn.setAttribute('aria-disabled', 'true');
+        btn.title = 'Šis laikas jau užimtas';
+      } else {
+        anyOpen = true;
+        btn.setAttribute('aria-pressed', String(hhmm === selectedTime));
+        btn.addEventListener('click', () => selectTime(hhmm, btn));
+      }
       frag.appendChild(btn);
     }
     slotGrid.appendChild(frag);
@@ -346,8 +401,16 @@ function validateContactFields({ name, phone, note, statusEl, statusClass }) {
     }
     if (!validateContactFields({ name, phone, note, statusEl, statusClass: 'booking-status' })) return;
 
+    // Booking form is the first .g-recaptcha widget on the page (index 0).
+    const recaptchaToken = window.grecaptcha ? window.grecaptcha.getResponse(0) : '';
+    if (!recaptchaToken) {
+      statusEl.textContent = 'Patvirtink, kad esi žmogus (varnelė virš mygtuko).';
+      statusEl.className = 'booking-status is-error';
+      return;
+    }
+
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Siunčiama…';
+    submitBtn.innerHTML = `Siunčiama${LOADING_DOTS}`;
     statusEl.textContent = '';
     statusEl.className = 'booking-status';
 
@@ -355,10 +418,12 @@ function validateContactFields({ name, phone, note, statusEl, statusClass }) {
     try {
       cancelCode = await claimSlot({
         date, hour: time, name, phone, service, note,
-        honeypot: form.website ? form.website.value : ''
+        honeypot: form.website ? form.website.value : '',
+        recaptchaToken
       });
     } catch (err) {
       console.error('Rezervavimo klaida:', err);
+      window.grecaptcha?.reset(0);
       submitBtn.disabled = false;
       submitBtn.textContent = 'Siųsti užklausą';
       statusEl.textContent = err.message || 'Nepavyko išsiųsti užklausos. Pabandyk dar kartą arba paskambink +370 666 51073.';
@@ -367,12 +432,12 @@ function validateContactFields({ name, phone, note, statusEl, statusClass }) {
       return;
     }
 
+    window.grecaptcha?.reset(0);
     form.reset();
     submitBtn.textContent = 'Siųsti užklausą';
-    statusEl.textContent = cancelCode
-      ? `Užklausa išsiųsta! Susisieksime patvirtinti: ${formatDateLT(date)}, ${time} val. Atšaukimo kodas: ${cancelCode} — išsaugok jį, jei prireiks atšaukti šį laiką internetu.`
-      : `Užklausa išsiųsta! Susisieksime patvirtinti: ${formatDateLT(date)}, ${time} val.`;
     statusEl.className = 'booking-status is-success';
+    statusEl.textContent = `Užklausa išsiųsta! Susisieksime patvirtinti: ${formatDateLT(date)}, ${time} val.`;
+    if (cancelCode) openCancelCodeModal(date, time, cancelCode);
     picker.reset();
   });
 })();
@@ -391,6 +456,19 @@ function validateContactFields({ name, phone, note, statusEl, statusClass }) {
       toggle.setAttribute('aria-expanded', String(!open));
       panel.hidden = open;
     });
+
+    // The hero "Turiu atšaukimo kodą" button links to #cancelRequest, which
+    // scrolls here on its own — but the panel itself starts collapsed, so
+    // without this a visitor following that link would land on a closed
+    // accordion instead of the form they clicked through for.
+    const openFromHash = () => {
+      if (window.location.hash === '#cancelRequest') {
+        toggle.setAttribute('aria-expanded', 'true');
+        panel.hidden = false;
+      }
+    };
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
   }
 
   const submitBtn = document.getElementById('cancelSubmit');
@@ -408,7 +486,7 @@ function validateContactFields({ name, phone, note, statusEl, statusClass }) {
     if (!code) return;
 
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Atšaukiama…';
+    submitBtn.innerHTML = `Atšaukiama${LOADING_DOTS}`;
     statusEl.textContent = '';
     statusEl.className = 'booking-status';
 
@@ -427,7 +505,7 @@ function validateContactFields({ name, phone, note, statusEl, statusClass }) {
     submitBtn.disabled = false;
     submitBtn.textContent = 'Atšaukti laiką';
     form.reset();
-    statusEl.textContent = `Laikas ${formatDateLT(freed.date)}, ${freed.hour} val. atšauktas — jis dabar vėl laisvas.`;
+    statusEl.textContent = `Laikas ${formatDateLT(freed.date)}, ${freed.hour} val. atšauktas.`;
     statusEl.className = 'booking-status is-success';
   });
 })();
@@ -507,18 +585,28 @@ function validateContactFields({ name, phone, note, statusEl, statusClass }) {
     }
     if (!validateContactFields({ name, phone, note, statusEl, statusClass: 'booking-status' })) return;
 
+    // Change-request form is the second .g-recaptcha widget on the page (index 1).
+    const recaptchaToken = window.grecaptcha ? window.grecaptcha.getResponse(1) : '';
+    if (!recaptchaToken) {
+      statusEl.textContent = 'Patvirtink, kad esi žmogus (varnelė virš mygtuko).';
+      statusEl.className = 'booking-status is-error';
+      return;
+    }
+
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Siunčiama…';
+    submitBtn.innerHTML = `Siunčiama${LOADING_DOTS}`;
     statusEl.textContent = '';
     statusEl.className = 'booking-status';
 
     try {
       await sendChangeRequest({
         date, hour: time, name, phone, previous, note,
-        honeypot: form.website ? form.website.value : ''
+        honeypot: form.website ? form.website.value : '',
+        recaptchaToken
       });
     } catch (err) {
       console.error('Prašymo klaida:', err);
+      window.grecaptcha?.reset(1);
       submitBtn.disabled = false;
       submitBtn.textContent = 'Siųsti prašymą pakeisti';
       statusEl.textContent = err.message || 'Nepavyko išsiųsti prašymo. Pabandyk dar kartą arba paskambink +370 666 51073.';
@@ -526,6 +614,7 @@ function validateContactFields({ name, phone, note, statusEl, statusClass }) {
       return;
     }
 
+    window.grecaptcha?.reset(1);
     localStorage.setItem(CHANGE_REQUEST_STORAGE_KEY, String(Date.now()));
     form.reset();
     submitBtn.textContent = 'Siųsti prašymą pakeisti';

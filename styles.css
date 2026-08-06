@@ -150,6 +150,12 @@ textarea:focus-visible,
   border-color:rgba(237,231,216,.35);
 }
 .btn-ghost:hover{ border-color:var(--brass); color:var(--brass-light); transform:translateY(-2px); }
+.btn-outline-rust{
+  background:transparent;
+  color:var(--rust);
+  border-color:var(--rust);
+}
+.btn-outline-rust:hover{ background:var(--rust); color:var(--bone); transform:translateY(-2px); }
 .btn svg{ width:1.05em; height:1.05em; flex:none; }
 
 /* =========================================================
@@ -324,6 +330,7 @@ textarea:focus-visible,
     background:transparent;
     flex-direction:row;
     align-items:center;
+    gap:2rem;
     padding:0;
     transform:none;
     width:auto;
@@ -440,6 +447,19 @@ textarea:focus-visible,
   bottom:-14px;
   left:-14px;
 }
+/* The plate "settles into place" a beat after the photo itself has arrived,
+   like it's being hung on afterward — rather than fading in at the same time
+   as everything else in the hero. */
+.js .hero__media .hero__tag{
+  opacity:0;
+  transform:translateY(-10px) rotate(-14deg) scale(.9);
+  transition: opacity .5s var(--ease), transform .5s var(--ease);
+  transition-delay:.55s;
+}
+.js .hero__media.is-visible .hero__tag{
+  opacity:1;
+  transform:rotate(-4deg) scale(1);
+}
 
 @media (min-width:900px){
   .hero__grid{
@@ -553,13 +573,24 @@ textarea:focus-visible,
   object-fit:cover;
   aspect-ratio: 5/4;
 }
+/* Blueprint-style registration marks at opposite corners, not a full offset
+   frame — reads as a deliberate technical-drawing accent (fitting the
+   workshop theme) instead of a misaligned stray box peeking out one side. */
+.about__media::before,
 .about__media::after{
   content:'';
   position:absolute;
-  inset:14px -14px -14px 14px;
+  width:34px; height:34px;
   border:2px solid var(--rust);
-  border-radius:6px;
   z-index:-1;
+}
+.about__media::before{
+  top:-14px; right:-14px;
+  border-left:none; border-bottom:none;
+}
+.about__media::after{
+  bottom:-14px; left:-14px;
+  border-right:none; border-top:none;
 }
 .about__title{
   font-size:clamp(2.1rem, 5vw, 3.1rem);
@@ -820,6 +851,19 @@ textarea:focus-visible,
   color:var(--bone-dim);
   font-size:.92rem;
 }
+.loading-dots{ display:inline-flex; gap:.22em; margin-left:.3em; vertical-align:-.05em; }
+.loading-dots span{
+  width:.35em; height:.35em; border-radius:50%;
+  background:currentColor;
+  opacity:.25;
+  animation: loadingDotPulse 1.1s ease-in-out infinite;
+}
+.loading-dots span:nth-child(2){ animation-delay:.15s; }
+.loading-dots span:nth-child(3){ animation-delay:.3s; }
+@keyframes loadingDotPulse{
+  0%, 80%, 100%{ opacity:.25; transform:scale(.8); }
+  40%{ opacity:1; transform:scale(1); }
+}
 .slot-chip{
   min-height:44px;
   padding:.6rem .4rem;
@@ -838,6 +882,7 @@ textarea:focus-visible,
   border-color:var(--brass);
   color:var(--ink);
 }
+.slot-chip--taken{ opacity:.3; cursor:not-allowed; }
 .form-row{
   display:flex;
   flex-direction:column;
@@ -1046,6 +1091,7 @@ textarea:focus-visible,
 }
 
 .map-frame{
+  position:relative;
   width:100%;
   aspect-ratio: 4/3;
   border:1px solid rgba(176,138,78,.3);
@@ -1054,6 +1100,122 @@ textarea:focus-visible,
   filter: grayscale(.35) contrast(1.05);
 }
 .map-frame iframe{ width:100%; height:100%; border:0; }
+.map-consent{
+  position:absolute; inset:0; z-index:1;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:1rem; text-align:center; padding:1.5rem;
+  background:var(--garage);
+}
+.map-consent p{ max-width:30ch; font-size:.9rem; color:var(--bone-dim); }
+
+.cookie-banner{
+  position:fixed; left:1rem; right:1rem; bottom:1rem; z-index:300;
+  max-width:46rem; margin-inline:auto;
+  background:var(--coal-2);
+  border:1px solid rgba(176,138,78,.3);
+  border-radius:6px;
+  box-shadow:0 20px 48px rgba(0,0,0,.4);
+  padding:1.25rem;
+}
+.cookie-banner__inner{ display:flex; flex-wrap:wrap; align-items:center; gap:1.25rem; }
+.cookie-banner p{ flex:1; min-width:220px; font-size:.85rem; color:var(--bone-dim); line-height:1.5; }
+.cookie-banner p a{ color:var(--brass-light); }
+.cookie-banner__actions{ display:flex; gap:.75rem; flex-shrink:0; }
+.cookie-banner .btn-primary, .cookie-banner .btn-ghost{ padding:.6rem 1.1rem; font-size:.85rem; }
+
+/* ============ CANCELLATION CODE MODAL ============ */
+@keyframes codeModalPop{
+  from{ transform:scale(.92); opacity:0; }
+  to{ transform:scale(1); opacity:1; }
+}
+.code-modal-overlay{
+  position:fixed;
+  inset:0;
+  z-index:500;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:1.25rem;
+  background:rgba(8,6,4,.82);
+  animation:none;
+}
+/* An author-stylesheet `display` always wins over the browser's built-in
+   `[hidden]{ display:none }`, even at equal selector specificity — so
+   without this rule the overlay's own `display:flex` above permanently
+   defeats the `hidden` attribute and the modal never actually closes. */
+.code-modal-overlay[hidden]{ display:none; }
+.code-modal{
+  position:relative;
+  width:100%;
+  max-width:26rem;
+  max-height:90vh;
+  overflow-y:auto;
+  background:var(--coal-2, var(--garage));
+  border:1px solid var(--brass);
+  border-radius:8px;
+  box-shadow:0 24px 64px rgba(0,0,0,.55);
+  padding:2rem 1.75rem 1.75rem;
+  animation:codeModalPop .25s var(--ease);
+}
+.code-modal__close{
+  position:absolute;
+  top:.85rem; right:.85rem;
+  width:2.1rem; height:2.1rem;
+  display:flex; align-items:center; justify-content:center;
+  background:transparent;
+  border:1px solid rgba(237,231,216,.25);
+  border-radius:6px;
+  color:var(--bone-dim);
+  cursor:pointer;
+  transition:border-color .15s var(--ease), color .15s var(--ease);
+}
+.code-modal__close:hover{ border-color:var(--brass); color:var(--brass-light); }
+.code-modal__close svg{ width:1.1rem; height:1.1rem; }
+.code-modal h3{
+  margin:0 1.8rem .6rem 0;
+  font-family:var(--font-display);
+  font-size:1.35rem;
+  color:var(--bone);
+}
+.code-modal__intro{ margin:0 0 .9rem; font-size:.92rem; color:var(--bone-dim); }
+.code-modal__why{ margin:0 0 1.1rem; font-size:.85rem; color:var(--bone-dim); line-height:1.5; }
+.code-modal__code-row{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.75rem;
+  padding:1rem;
+  background:var(--garage);
+  border:1px solid var(--brass);
+  border-radius:var(--radius);
+}
+.code-modal__code{
+  font-family:var(--font-display);
+  font-size:2rem;
+  font-weight:700;
+  letter-spacing:.14em;
+  color:var(--brass-light);
+}
+.code-modal__copy{
+  margin-left:auto;
+  padding:.55rem 1rem;
+  font-size:.85rem;
+  font-family:var(--font-body);
+  border:1px solid var(--brass);
+  border-radius:var(--radius);
+  background:transparent;
+  color:var(--bone);
+  cursor:pointer;
+  transition:background-color .15s var(--ease), color .15s var(--ease);
+}
+.code-modal__copy:hover{ background:var(--brass); color:var(--ink); }
+.code-modal__hint{ margin:1rem 0 0; font-size:.82rem; color:var(--bone-dim); line-height:1.5; }
+
+@media (max-width:480px){
+  .code-modal{ padding:1.6rem 1.25rem 1.5rem; }
+  .code-modal__code{ font-size:1.6rem; }
+  .code-modal__copy{ margin-left:0; width:100%; }
+}
 
 @media (min-width:960px){
   .contact__grid{ grid-template-columns:1fr 1fr; align-items:start; }

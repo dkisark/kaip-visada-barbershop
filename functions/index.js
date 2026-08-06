@@ -39,7 +39,29 @@ const EMAILJS_SERVICE_ID = defineSecret('EMAILJS_SERVICE_ID');
 const EMAILJS_TEMPLATE_ID = defineSecret('EMAILJS_TEMPLATE_ID');
 const EMAILJS_PUBLIC_KEY = defineSecret('EMAILJS_PUBLIC_KEY');
 const EMAILJS_PRIVATE_KEY = defineSecret('EMAILJS_PRIVATE_KEY');
+const RECAPTCHA_SECRET_KEY = defineSecret('RECAPTCHA_SECRET_KEY');
 const EMAILJS_SECRETS = [EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, EMAILJS_PUBLIC_KEY, EMAILJS_PRIVATE_KEY];
+const ALL_SECRETS = [...EMAILJS_SECRETS, RECAPTCHA_SECRET_KEY];
+
+// The client-side checkbox alone proves nothing — a script can call this
+// function directly without ever loading reCAPTCHA. This is the real check:
+// ask Google whether the token the client sent was actually issued for a
+// human solving the widget for *this* site.
+async function verifyRecaptcha(token, ip) {
+  if (!token || typeof token !== 'string') {
+    throw new HttpsError('invalid-argument', 'Patvirtink, kad esi žmogus (varnelė virš mygtuko).');
+  }
+  const res = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ secret: RECAPTCHA_SECRET_KEY.value(), response: token, remoteip: ip })
+  });
+  const result = await res.json();
+  if (!result.success) {
+    logger.warn('reCAPTCHA verification failed', { ip, errors: result['error-codes'] });
+    throw new HttpsError('invalid-argument', 'Nepavyko patvirtinti, kad esi žmogus. Bandyk dar kartą.');
+  }
+}
 
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 const MAX_BOOKING_REQUESTS_PER_WINDOW = 8;
@@ -88,7 +110,7 @@ async function sendEmail({ params }) {
   if (!res.ok) throw new Error(`EmailJS ${res.status}: ${await res.text()}`);
 }
 
-exports.createBooking = onCall({ secrets: EMAILJS_SECRETS }, async (request) => {
+exports.createBooking = onCall({ secrets: ALL_SECRETS }, async (request) => {
   const ip = request.rawRequest.ip || 'unknown';
   const data = request.data || {};
 
@@ -101,6 +123,7 @@ exports.createBooking = onCall({ secrets: EMAILJS_SECRETS }, async (request) => 
   }
 
   await checkRateLimit('booking', ip, MAX_BOOKING_REQUESTS_PER_WINDOW);
+  await verifyRecaptcha(data.recaptchaToken, ip);
 
   if (!isValidDate(data.date) || !isValidHHMM(data.hour)) {
     throw new HttpsError('invalid-argument', 'Neteisinga data arba laikas.');
@@ -152,7 +175,7 @@ exports.createBooking = onCall({ secrets: EMAILJS_SECRETS }, async (request) => 
   return { ok: true, code };
 });
 
-exports.requestChange = onCall({ secrets: EMAILJS_SECRETS }, async (request) => {
+exports.requestChange = onCall({ secrets: ALL_SECRETS }, async (request) => {
   const ip = request.rawRequest.ip || 'unknown';
   const data = request.data || {};
 
@@ -162,6 +185,7 @@ exports.requestChange = onCall({ secrets: EMAILJS_SECRETS }, async (request) => 
   }
 
   await checkRateLimit('change', ip, MAX_BOOKING_REQUESTS_PER_WINDOW);
+  await verifyRecaptcha(data.recaptchaToken, ip);
 
   if (!isValidDate(data.date) || !isValidHHMM(data.hour)) {
     throw new HttpsError('invalid-argument', 'Neteisinga data arba laikas.');
